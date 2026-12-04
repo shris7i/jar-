@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sneh's Birthday Jar • Dec 8</title>
+  <!-- Load Tailwind CSS for responsive layout and utility styling -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Google Fonts: Inter for UI/notes and Caveat for handwritten chit accents -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* Custom typography and romantic glass-jar visual styling */
+    body {
+      font-family: 'Inter', sans-serif;
+      background: radial-gradient(circle at top left, #fff1f5 0%, #fdf2f8 38%, #f3e8ff 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .font-handwritten {
+      font-family: 'Caveat', cursive;
+    }
+
+    /* Glass jar container with realistic specular highlights and lid */
+    .jar-shell {
+      position: relative;
+      background: linear-gradient(
+        105deg,
+        rgba(255, 255, 255, 0.72) 0%,
+        rgba(255, 255, 255, 0.25) 18%,
+        rgba(255, 255, 255, 0.08) 50%,
+        rgba(255, 255, 255, 0.22) 82%,
+        rgba(255, 255, 255, 0.65) 100%
+      );
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 2.5px solid rgba(255, 255, 255, 0.85);
+      box-shadow:
+        inset 12px 0 22px rgba(255, 255, 255, 0.65),
+        inset -12px 0 22px rgba(219, 39, 119, 0.08),
+        inset 0 -18px 28px rgba(244, 114, 182, 0.14),
+        0 20px 45px -15px rgba(131, 24, 67, 0.18);
+    }
+
+    /* Vertical glossy reflection stripe on the glass jar */
+    .jar-reflection {
+      position: absolute;
+      top: 18px;
+      left: 16px;
+      width: 14px;
+      height: calc(100% - 36px);
+      border-radius: 9999px;
+      background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.78) 0%,
+        rgba(255, 255, 255, 0.28) 55%,
+        rgba(255, 255, 255, 0.68) 100%
+      );
+      pointer-events: none;
+      z-index: 25;
+    }
+
+    /* Folded paper chit styling inside the jar */
+    .folded-chit {
+      position: absolute;
+      cursor: pointer;
+      user-select: none;
+      border-radius: 8px;
+      box-shadow:
+        0 4px 10px rgba(15, 23, 42, 0.14),
+        inset 0 1px 0 rgba(255, 255, 255, 0.75);
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease, opacity 0.25s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Paper crease line across each folded chit */
+    .folded-chit::after {
+      content: "";
+      position: absolute;
+      left: 8%;
+      right: 8%;
+      top: 50%;
+      height: 1px;
+      background: rgba(15, 23, 42, 0.12);
+      transform: translateY(-50%);
+    }
+
+    .folded-chit:hover {
+      transform: translateY(-7px) scale(1.08) rotate(0deg) !important;
+      box-shadow: 0 10px 18px rgba(190, 24, 93, 0.22);
+      z-index: 30 !important;
+    }
+
+    /* Gentle shake animation when shuffling chits inside the jar */
+    @keyframes jarShake {
+      0%, 100% { transform: rotate(0deg) translateX(0); }
+      20% { transform: rotate(-2.5deg) translateX(-5px); }
+      40% { transform: rotate(2.5deg) translateX(5px); }
+      60% { transform: rotate(-2deg) translateX(-4px); }
+      80% { transform: rotate(2deg) translateX(4px); }
+    }
+
+    .animate-jar-shake {
+      animation: jarShake 0.55s ease-in-out;
+    }
+
+    /* 3D Front-Facing ("Samne Se") Chit Unfold Overlay & Paper Flaps */
+    .samne-backdrop {
+      perspective: 1400px;
+      background: radial-gradient(circle at center, rgba(15, 23, 42, 0.42) 0%, rgba(15, 23, 42, 0.62) 100%);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      transition: opacity 0.3s ease;
+    }
+
+    /* Chit rises from jar directly toward the viewer ("samne se") */
+    @keyframes chitFlyForward {
+      0% {
+        opacity: 0;
+        transform: translate3d(var(--start-x, 0px), var(--start-y, 80px), -420px) scale(0.22) rotateZ(-8deg);
+      }
+      55% {
+        opacity: 1;
+        transform: translate3d(0px, -10px, 35px) scale(1.03) rotateZ(0deg);
+      }
+      100% {
+        opacity: 1;
+        transform: translate3d(0px, 0px, 0px) scale(1) rotateZ(0deg);
+      }
+    }
+
+    .animate-fly-forward {
+      transform-style: preserve-3d;
+      animation: chitFlyForward 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Top & Bottom Paper Flaps physically opening outward toward the viewer */
+    @keyframes flapTopUnfold {
+      0% {
+        transform: rotateX(-165deg);
+        filter: brightness(0.88);
+      }
+      100% {
+        transform: rotateX(0deg);
+        filter: brightness(1);
+      }
+    }
+
+    @keyframes flapBottomUnfold {
+      0% {
+        transform: rotateX(165deg);
+        filter: brightness(0.88);
+      }
+      100% {
+        transform: rotateX(0deg);
+        filter: brightness(1);
+      }
+    }
+
+    .paper-sheet-3d {
+      transform-style: preserve-3d;
+      box-shadow:
+        0 28px 60px -12px rgba(15, 23, 42, 0.38),
+        0 0 0 1px rgba(255, 255, 255, 0.65) inset;
+    }
+
+    .paper-flap-top {
+      transform-origin: bottom center;
+      backface-visibility: visible;
+      animation: flapTopUnfold 0.62s 0.16s cubic-bezier(0.2, 0.9, 0.3, 1.05) both;
+      border-bottom: 1px dashed rgba(15, 23, 42, 0.14);
+    }
+
+    .paper-flap-bottom {
+      transform-origin: top center;
+      backface-visibility: visible;
+      animation: flapBottomUnfold 0.62s 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.05) both;
+      border-top: 1px dashed rgba(15, 23, 42, 0.14);
+    }
+
+    /* Subtle floating heart/sparkle background accents */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+
+    .animate-float-slow {
+      animation: floatSlow 4s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-rose-200 selection:text-rose-900">
+
+  <!-- Main Wrapper -->
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
+
+    <!-- Top Header Banner -->
+    <header class="text-center max-w-2xl mx-auto mb-7 sm:mb-9">
+      <div class="inline-flex flex-wrap items-center justify-center gap-2 px-4 py-1.5 rounded-full bg-white/80 border border-rose-200/80 shadow-sm text-xs sm:text-sm font-medium text-rose-700 mb-3">
+        <span>🎂 December 8 • Birthday</span>
+        <span class="text-rose-300">•</span>
+        <span>🤍 1 Year &amp; 9 Months</span>
+      </div>
+
+      <h1 class="text-3xl sm:text-5xl font-bold tracking-tight text-slate-900">
+        For Sneh’s <span class="bg-gradient-to-r from-rose-600 via-pink-500 to-purple-600 bg-clip-text text-transparent">Little Jar</span>
+      </h1>
+
+      <p class="mt-2.5 text-sm sm:text-base text-slate-600 leading-relaxed">
+        Tap any folded paper chit inside the jar (or hit <span class="font-semibold text-rose-600">Pick Random Chit</span>)—it will rise right out and unfold <span class="italic">samne se</span> in front of you.
+      </p>
+    </header>
+
+    <!-- Centered Interactive Glass Jar Stage -->
+    <main class="flex flex-col items-center">
+
+      <!-- Glass Jar Card -->
+      <section class="w-full max-w-md flex flex-col items-center bg-white/70 backdrop-blur-md border border-white/90 rounded-3xl p-5 sm:p-7 shadow-xl shadow-rose-950/5">
+
+        <!-- Progress & Filter Pill Row -->
+        <div class="w-full flex items-center justify-between gap-2 mb-4">
+          <div class="px-3.5 py-1.5 rounded-full bg-rose-100/80 text-rose-800 text-xs sm:text-sm font-semibold">
+            Opened: <span id="openedCount">0</span> / <span id="totalCount">0</span>
+          </div>
+
+          <select id="categoryFilter" aria-label="Filter chits by vibe" class="px-3 py-1.5 rounded-full bg-white border border-rose-200 text-xs sm:text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-rose-400 cursor-pointer">
+            <option value="all">All Chits ✨</option>
+            <option value="grateful">Grateful &amp; Gentle 🤍</option>
+            <option value="sweet">Sweet &amp; Specific 👀</option>
+            <option value="flirty">Sports &amp; Stream Flirt ⚽🏀🧪</option>
+          </select>
+        </div>
+
+        <!-- Glass Jar Assembly -->
+        <div id="jarAssembly" class="relative w-full max-w-[295px] sm:max-w-[320px] pt-2 pb-3 select-none">
+
+          <!-- Jar Rim / Neck -->
+          <div class="mx-auto w-[72%] h-5 rounded-t-xl bg-gradient-to-r from-white/80 via-rose-100/60 to-white/80 border-2 border-white/90 shadow-sm relative z-20"></div>
+
+          <!-- Decorative Ribbon / Tag around Jar Neck -->
+          <div class="mx-auto w-[78%] -mt-0.5 mb-[-6px] py-1 px-3 rounded-full bg-gradient-to-r from-rose-500 via-pink-500 to-rose-500 text-white text-[11px] sm:text-xs font-semibold tracking-wider uppercase text-center shadow-md relative z-30">
+            Open When You Smile • Sneh 🤍
+          </div>
+
+          <!-- Transparent Glass Jar Body -->
+          <div id="glassJar" class="jar-shell relative w-full h-[360px] sm:h-[390px] rounded-[2.25rem] overflow-hidden">
+            <!-- Glossy vertical reflection -->
+            <div class="jar-reflection"></div>
+
+            <!-- Subtle shimmer at bottom of jar -->
+            <div class="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-rose-200/35 via-pink-100/15 to-transparent pointer-events-none"></div>
+
+            <!-- Container where folded chits are rendered dynamically -->
+            <div id="chitsContainer" class="relative w-full h-full z-10"></div>
+          </div>
+
+          <!-- Jar Base Shadow -->
+          <div class="mx-auto w-[82%] h-4 -mt-1.5 rounded-full bg-rose-950/15 blur-md"></div>
+        </div>
+
+        <!-- Action Buttons Below Jar -->
+        <div class="w-full grid grid-cols-2 gap-3 mt-4">
+          <button id="pickRandomBtn" type="button" class="col-span-2 sm:col-span-1 py-3 px-4 rounded-2xl bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-500 hover:to-pink-500 active:scale-[0.98] text-white font-semibold text-sm shadow-lg shadow-rose-500/25 transition flex items-center justify-center gap-2 cursor-pointer">
+            <span>💌</span>
+            <span>Pick Random Chit</span>
+          </button>
+
+          <button id="shuffleJarBtn" type="button" class="py-3 px-4 rounded-2xl bg-white hover:bg-rose-50 active:scale-[0.98] text-slate-700 border border-rose-200 font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2 cursor-pointer">
+            <span>🔄</span>
+            <span>Shake Jar</span>
+          </button>
+
+          <button id="toggleAllBtn" type="button" class="col-span-2 py-2.5 px-4 rounded-2xl bg-purple-50 hover:bg-purple-100/80 text-purple-800 border border-purple-200/80 font-medium text-xs sm:text-sm transition flex items-center justify-center gap-2 cursor-pointer">
+            <span>📖</span>
+            <span id="toggleAllText">Browse All 12 Chits</span>
+          </button>
+        </div>
+
+        <!-- Status Feedback Line -->
+        <p id="jarStatusText" class="mt-3 text-xs text-center text-slate-500 min-h-[1.25rem]">
+          Tap any colorful chit inside the jar—it opens right in front of you!
+        </p>
+      </section>
+
+      <!-- Collapsible All-Chits Directory (Hidden by default so jar stays clean) -->
+      <section id="allChitsPanel" class="hidden w-full max-w-3xl mt-7 bg-white/80 backdrop-blur-md border border-white rounded-3xl p-5 sm:p-7 shadow-xl shadow-rose-950/5">
+        <div class="flex items-center justify-between gap-2 mb-4">
+          <h2 class="text-lg sm:text-xl font-bold text-slate-900">All Chits Inside Sneh’s Jar</h2>
+          <button id="closeAllPanelBtn" type="button" class="px-3 py-1.5 rounded-full bg-rose-50 text-xs sm:text-sm font-semibold text-rose-600 hover:bg-rose-100 cursor-pointer">
+            Hide List ✕
+          </button>
+        </div>
+        <div id="allChitsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      </section>
+
+    </main>
+
+    <!-- Front-Facing ("Samne Se") 3D Unfolding Chit Stage Overlay -->
+    <div id="samneOverlay" class="samne-backdrop fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="chitTitle">
+      <!-- Wrapper that animates directly toward the viewer from the clicked chit -->
+      <div id="samneChitWrapper" class="w-full max-w-lg">
+        <!-- 3-Panel Folded Paper Sheet (Top Flap + Center Crease Body + Bottom Flap) -->
+        <div id="chitPaperSurface" class="paper-sheet-3d rounded-3xl overflow-hidden border">
+
+          <!-- TOP PAPER FLAP (unfolds upward toward viewer) -->
+          <div id="paperTopFlap" class="paper-flap-top px-6 sm:px-8 pt-6 pb-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div class="flex items-center gap-2">
+                <span id="chitBadge" class="px-3 py-1 rounded-full text-xs font-semibold bg-white/85 text-slate-800 shadow-xs">
+                  Chit #1
+                </span>
+                <span id="chitCategoryLabel" class="text-xs font-semibold opacity-80">
+                  Grateful &amp; Gentle
+                </span>
+              </div>
+              <button id="closeOverlayXBtn" type="button" aria-label="Fold chit back into jar" class="w-8 h-8 rounded-full bg-white/80 hover:bg-white text-slate-700 font-bold text-sm flex items-center justify-center shadow-xs transition cursor-pointer">
+                ✕
+              </button>
+            </div>
+
+            <h3 id="chitTitle" class="font-handwritten text-3xl sm:text-4xl font-bold tracking-wide text-slate-900 leading-tight">
+              Title goes here
+            </h3>
+          </div>
+
+          <!-- CENTER PAPER BODY -->
+          <div id="paperCenterBody" class="px-6 sm:px-8 py-5">
+            <p id="chitBody" class="text-base sm:text-lg leading-relaxed text-slate-800 whitespace-pre-line font-medium">
+              Note text goes here
+            </p>
+          </div>
+
+          <!-- BOTTOM PAPER FLAP (unfolds downward toward viewer) -->
+          <div id="paperBottomFlap" class="paper-flap-bottom px-6 sm:px-8 pt-4 pb-6">
+            <div class="flex items-center justify-between text-xs sm:text-sm font-medium text-slate-700 mb-4">
+              <span>Dec 8 • Birthday &amp; 1 yr 9 mos</span>
+              <span>🤍 Yours</span>
+            </div>
+
+            <!-- Action Controls Directly on the Unfolded Chit -->
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <button id="prevChitBtn" type="button" class="px-3.5 py-2 rounded-xl bg-white/90 hover:bg-white border border-black/10 text-slate-800 text-xs sm:text-sm font-semibold shadow-xs transition cursor-pointer">
+                  ← Prev
+                </button>
+                <button id="nextChitBtn" type="button" class="px-3.5 py-2 rounded-xl bg-white/90 hover:bg-white border border-black/10 text-slate-800 text-xs sm:text-sm font-semibold shadow-xs transition cursor-pointer">
+                  Next →
+                </button>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <button id="foldBackBtn" type="button" class="px-3.5 py-2 rounded-xl bg-white/80 hover:bg-white border border-black/10 text-slate-800 text-xs sm:text-sm font-semibold transition cursor-pointer">
+                  Fold Back
+                </button>
+                <button id="anotherChitBtn" type="button" class="px-4 py-2 rounded-xl bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-500 hover:to-pink-500 text-white text-xs sm:text-sm font-semibold shadow-md shadow-rose-500/25 transition cursor-pointer">
+                  Pick Another ✨
+                </button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    /**
+     * Color palettes for folded chits inside the jar.
+     * Notice that colors repeat playfully (blush pink, lavender, butter yellow, mint, peach)
+     * so multiple chits share colors just like real colorful paper slips in a glass jar.
+     */
+    const CHIT_COLORS = [
+      {
+        name: "Blush Pink",
+        chitBg: "linear-gradient(135deg, #fbcfe8 0%, #f9a8d4 100%)",
+        chitText: "#831843",
+        cardBg: "linear-gradient(145deg, #fff1f5 0%, #ffe4e6 100%)",
+        borderColor: "#fbcfe8"
+      },
+      {
+        name: "Lavender",
+        chitBg: "linear-gradient(135deg, #e9d5ff 0%, #d8b4fe 100%)",
+        chitText: "#4c1d95",
+        cardBg: "linear-gradient(145deg, #faf5ff 0%, #f3e8ff 100%)",
+        borderColor: "#e9d5ff"
+      },
+      {
+        name: "Butter Yellow",
+        chitBg: "linear-gradient(135deg, #fef08a 0%, #fde047 100%)",
+        chitText: "#713f12",
+        cardBg: "linear-gradient(145deg, #fefce8 0%, #fef9c3 100%)",
+        borderColor: "#fef08a"
+      },
+      {
+        name: "Soft Mint",
+        chitBg: "linear-gradient(135deg, #bbf7d0 0%, #86efac 100%)",
+        chitText: "#14532d",
+        cardBg: "linear-gradient(145deg, #f0fdf4 0%, #dcfce7 100%)",
+        borderColor: "#bbf7d0"
+      },
+      {
+        name: "Warm Peach",
+        chitBg: "linear-gradient(135deg, #fed7aa 0%, #fdba74 100%)",
+        chitText: "#7c2d12",
+        cardBg: "linear-gradient(145deg, #fff7ed 0%, #ffedd5 100%)",
+        borderColor: "#fed7aa"
+      }
+    ];
+
+    /**
+     * Personal chits for Sneh's birthday (Dec 8) and 1 year 9 months anniversary.
+     * Categories: 'grateful' | 'sweet' | 'flirty'
+     */
+    const CHITS_DATA = [
+      {
+        id: 1,
+        category: "grateful",
+        categoryLabel: "Grateful & Gentle",
+        colorIndex: 0, // Blush Pink
+        title: "Thanks for being so patient with me",
+        body: "Honestly, thank u SO much for being endlessly patient with me. Even when I overthink, get moody, or take my time, u NEVER rush me or lose ur cool. Being around ur patience feels like taking a deep breath."
+      },
+      {
+        id: 2,
+        category: "sweet",
+        categoryLabel: "Sweet & Specific",
+        colorIndex: 1, // Lavender
+        title: "I LOVE ur eyes, Sneh",
+        body: "One of my favorite things in this entire world is ur eyes. There is so much warmth, softness, and honesty in them—whenever I look into them, everything else around me just fades away."
+      },
+      {
+        id: 3,
+        category: "sweet",
+        categoryLabel: "Sweet & Specific",
+        colorIndex: 2, // Butter Yellow
+        title: "U are the BEST human on earth, Sneh",
+        body: "No exaggeration at all—u are genuinely the BEST human on earth, Sneh. Kind, respectful, loyal, and so real. Having u in my corner makes me feel like the luckiest girl alive."
+      },
+      {
+        id: 4,
+        category: "grateful",
+        categoryLabel: "Grateful & Gentle",
+        colorIndex: 0, // Repeated Blush Pink
+        title: "Waiting 6 whole months for me",
+        body: "I will NEVER forget how u waited 6 WHOLE months after I rejected u at first, without pushing me, forcing anything, or changing how respectfully u treated me. That kind of grace is rare."
+      },
+      {
+        id: 5,
+        category: "grateful",
+        categoryLabel: "Grateful & Gentle",
+        colorIndex: 3, // Soft Mint
+        title: "U NEVER say no to me",
+        body: "Whether it's something small, something random, or a favor out of nowhere, u almost NEVER say no to me. U make me feel SO spoiled and cared for every single day."
+      },
+      {
+        id: 6,
+        category: "grateful",
+        categoryLabel: "Grateful & Gentle",
+        colorIndex: 4, // Warm Peach
+        title: "Always making time & coming to meet me",
+        body: "Even with long distance and busy days, u always carve out tym for me and actually travel all that distance just to see me. Showing up like that means EVERYTHINGGG to me."
+      },
+      {
+        id: 7,
+        category: "grateful",
+        categoryLabel: "Grateful & Gentle",
+        colorIndex: 1, // Repeated Lavender
+        title: "That day I hit ur head & u stayed gentle",
+        body: "I still can't believe how calm and gentle u were that day when I accidentally hit ur head and it started bleeding a little. I was panicking and u stayed SO patient with me instead of getting mad. Purest heart ever."
+      },
+      {
+        id: 8,
+        category: "grateful",
+        categoryLabel: "Grateful & Gentle",
+        colorIndex: 2, // Repeated Butter Yellow
+        title: "U always listen & respect me",
+        body: "Thank u for actually listening when I talk, valuing my words, and treating me with genuine respect every single day. U protect my peace like it's urs."
+      },
+      {
+        id: 9,
+        category: "sweet",
+        categoryLabel: "Sweet & Specific",
+        colorIndex: 4, // Repeated Warm Peach
+        title: "Daily Monsters & the matching Stanley",
+        body: "Bringing me Monster almost daily just because u know I love it, and getting me a matching Stanley without me even asking just bcz u got one for urself—u think of me in the sweetest little ways."
+      },
+      {
+        id: 10,
+        category: "flirty",
+        categoryLabel: "Sports & Stream Flirt",
+        colorIndex: 3, // Repeated Soft Mint
+        title: "The CHEMISTRY I needed in my life",
+        body: "I might be doing PCM + CS and u're in Humanities, Sneh, but u are literally the CHEMISTRY I needed in my life—zero unstable reactions, 100% attraction, and the best bond I've ever had."
+      },
+      {
+        id: 11,
+        category: "flirty",
+        categoryLabel: "Sports & Stream Flirt",
+        colorIndex: 0, // Blush Pink
+        title: "My favorite striker & shooter",
+        body: "U play football AND basketball, yet somehow u score every single time without even trying—curving past my defenses on the pitch and hitting clean three-pointers straight into my heart."
+      },
+      {
+        id: 12,
+        category: "flirty",
+        categoryLabel: "Sports & Stream Flirt",
+        colorIndex: 1, // Lavender
+        title: "Code vs. Stories • Happy Birthday!",
+        body: "My brain runs on logic gates and code while urs writes stories and human depth—and somehow our two completely different worlds fit together like a cheat code. Happpyyy birthdayyy, Sneh! 🤍"
+      }
+    ];
+
+    // Application state
+    const state = {
+      selectedCategory: "all",
+      activeChitId: null,
+      openedIds: new Set(),
+      allPanelOpen: false,
+      jarPositions: []
+    };
+
+    // DOM Element References
+    const chitsContainer = document.getElementById("chitsContainer");
+    const glassJar = document.getElementById("glassJar");
+    const categoryFilter = document.getElementById("categoryFilter");
+    const openedCountEl = document.getElementById("openedCount");
+    const totalCountEl = document.getElementById("totalCount");
+    const jarStatusText = document.getElementById("jarStatusText");
+
+    const samneOverlay = document.getElementById("samneOverlay");
+    const samneChitWrapper = document.getElementById("samneChitWrapper");
+    const allChitsPanel = document.getElementById("allChitsPanel");
+    const allChitsGrid = document.getElementById("allChitsGrid");
+
+    const chitPaperSurface = document.getElementById("chitPaperSurface");
+    const paperTopFlap = document.getElementById("paperTopFlap");
+    const paperBottomFlap = document.getElementById("paperBottomFlap");
+    const chitBadge = document.getElementById("chitBadge");
+    const chitCategoryLabel = document.getElementById("chitCategoryLabel");
+    const chitTitle = document.getElementById("chitTitle");
+    const chitBody = document.getElementById("chitBody");
+
+    const pickRandomBtn = document.getElementById("pickRandomBtn");
+    const shuffleJarBtn = document.getElementById("shuffleJarBtn");
+    const toggleAllBtn = document.getElementById("toggleAllBtn");
+    const toggleAllText = document.getElementById("toggleAllText");
+    const closeAllPanelBtn = document.getElementById("closeAllPanelBtn");
+    const closeOverlayXBtn = document.getElementById("closeOverlayXBtn");
+    const prevChitBtn = document.getElementById("prevChitBtn");
+    const nextChitBtn = document.getElementById("nextChitBtn");
+    const foldBackBtn = document.getElementById("foldBackBtn");
+    const anotherChitBtn = document.getElementById("anotherChitBtn");
+
+    /**
+     * Generates a natural, non-overlapping-feeling pile of folded paper chits
+     * inside the lower 72% of the glass jar so the jar looks full and tactile.
+     */
+    function generateJarPositions() {
+      const cols = 3;
+      const rows = 4;
+      const positions = [];
+
+      CHITS_DATA.forEach((chit, idx) => {
+        const col = idx % cols;
+        const row = Math.floor(idx / cols);
+
+        // Base grid spread inside jar (x from 10% to 72%, y from 26% to 82%)
+        const baseLeft = 11 + col * 25;
+        const baseTop = 27 + row * 14.5;
+
+        // Controlled jitter so chits look naturally tossed in a glass jar
+        const jitterX = ((idx * 17) % 9) - 4;
+        const jitterY = ((idx * 13) % 7) - 3;
+        const rotate = ((idx * 29) % 44) - 22;
+
+        positions.push({
+          chitId: chit.id,
+          left: Math.max(8, Math.min(72, baseLeft + jitterX)),
+          top: Math.max(22, Math.min(83, baseTop + jitterY)),
+          rotate,
+          zIndex: 10 + (idx % 6)
+        });
+      });
+
+      state.jarPositions = positions;
+    }
+
+    /**
+     * Shuffles the visual arrangement and angles of chits inside the jar.
+     */
+    function shuffleJarPositions() {
+      try {
+        state.jarPositions = state.jarPositions.map((pos) => ({
+          ...pos,
+          left: 9 + Math.random() * 64,
+          top: 24 + Math.random() * 59,
+          rotate: -28 + Math.random() * 56,
+          zIndex: 10 + Math.floor(Math.random() * 10)
+        }));
+
+        glassJar.classList.remove("animate-jar-shake");
+        void glassJar.offsetWidth; // Trigger reflow for animation replay
+        glassJar.classList.add("animate-jar-shake");
+
+        renderJarChits();
+        jarStatusText.textContent = "Shuffled the chits inside the jar ✨";
+      } catch (err) {
+        console.error("Error shuffling jar:", err);
+        jarStatusText.textContent = "Couldn't shuffle right now, try tapping a chit.";
+      }
+    }
+
+    /**
+     * Returns chits matching the currently selected category filter.
+     */
+    function getFilteredChits() {
+      if (state.selectedCategory === "all") return CHITS_DATA;
+      return CHITS_DATA.filter((c) => c.category === state.selectedCategory);
+    }
+
+    /**
+     * Renders folded paper chits inside the transparent jar.
+     */
+    function renderJarChits() {
+      chitsContainer.innerHTML = "";
+      const filteredIds = new Set(getFilteredChits().map((c) => c.id));
+
+      CHITS_DATA.forEach((chit) => {
+        const pos = state.jarPositions.find((p) => p.chitId === chit.id) || {
+          left: 20,
+          top: 50,
+          rotate: 0,
+          zIndex: 10
+        };
+        const palette = CHIT_COLORS[chit.colorIndex % CHIT_COLORS.length];
+        const isMatchingFilter = filteredIds.has(chit.id);
+        const isOpened = state.openedIds.has(chit.id);
+        const isActive = state.activeChitId === chit.id;
+
+        const chitEl = document.createElement("button");
+        chitEl.type = "button";
+        chitEl.className = "folded-chit";
+        chitEl.dataset.chitId = String(chit.id);
+        chitEl.setAttribute("aria-label", `Open chit #${chit.id}: ${chit.title}`);
+        chitEl.style.left = `${pos.left}%`;
+        chitEl.style.top = `${pos.top}%`;
+        chitEl.style.width = "64px";
+        chitEl.style.height = "34px";
+        chitEl.style.background = palette.chitBg;
+        chitEl.style.color = palette.chitText;
+        chitEl.style.transform = `rotate(${pos.rotate}deg) ${isActive ? "scale(1.12)" : "scale(1)"}`;
+        chitEl.style.zIndex = isActive ? 35 : pos.zIndex;
+        chitEl.style.opacity = isMatchingFilter ? (isOpened ? "0.78" : "1") : "0.22";
+
+        if (isActive) {
+          chitEl.style.outline = "2.5px solid #e11d48";
+          chitEl.style.outlineOffset = "2px";
+        }
+
+        // Tiny folded label inside the paper slip
+        chitEl.innerHTML = `<span class="text-[10px] font-bold tracking-tight opacity-85">#${chit.id}${isOpened ? " ✓" : ""}</span>`;
+
+        chitEl.addEventListener("click", (e) => {
+          openChitById(chit.id, e.currentTarget);
+        });
+
+        chitsContainer.appendChild(chitEl);
+      });
+
+      updateCounters();
+    }
+
+    /**
+     * Updates opened/total counters on the jar header.
+     */
+    function updateCounters() {
+      const filtered = getFilteredChits();
+      const openedFilteredCount = filtered.filter((c) => state.openedIds.has(c.id)).length;
+      openedCountEl.textContent = openedFilteredCount;
+      totalCountEl.textContent = filtered.length;
+    }
+
+    /**
+     * Opens and unfolds a chit directly forward ("samne se") toward the viewer
+     * in 3D perspective, starting from the clicked chit's coordinates in the jar.
+     */
+    function openChitById(chitId, sourceEl = null) {
+      try {
+        const chit = CHITS_DATA.find((c) => c.id === chitId);
+        if (!chit) return;
+
+        // Locate the folded chit element in the jar to calculate 3D fly-forward origin
+        const targetEl =
+          sourceEl ||
+          chitsContainer.querySelector(`[data-chit-id="${chit.id}"]`) ||
+          glassJar;
+        const rect = targetEl.getBoundingClientRect();
+        const originX = rect.left + rect.width / 2 - window.innerWidth / 2;
+        const originY = rect.top + rect.height / 2 - window.innerHeight / 2;
+
+        samneChitWrapper.style.setProperty("--start-x", `${Math.round(originX)}px`);
+        samneChitWrapper.style.setProperty("--start-y", `${Math.round(originY)}px`);
+
+        state.activeChitId = chit.id;
+        state.openedIds.add(chit.id);
+
+        const palette = CHIT_COLORS[chit.colorIndex % CHIT_COLORS.length];
+
+        chitPaperSurface.style.background = palette.cardBg;
+        chitPaperSurface.style.borderColor = palette.borderColor;
+
+        chitBadge.textContent = `Chit #${chit.id} • ${palette.name}`;
+        chitCategoryLabel.textContent = chit.categoryLabel;
+        chitTitle.textContent = chit.title;
+        chitBody.textContent = chit.body;
+
+        // Show front-facing ("samne se") overlay
+        samneOverlay.classList.remove("hidden");
+        samneOverlay.classList.add("flex");
+
+        // Restart 3D fly-forward and top/bottom paper flap unfold animations cleanly
+        samneChitWrapper.classList.remove("animate-fly-forward");
+        paperTopFlap.classList.remove("paper-flap-top");
+        paperBottomFlap.classList.remove("paper-flap-bottom");
+
+        void samneChitWrapper.offsetWidth;
+
+        samneChitWrapper.classList.add("animate-fly-forward");
+        paperTopFlap.classList.add("paper-flap-top");
+        paperBottomFlap.classList.add("paper-flap-bottom");
+
+        jarStatusText.textContent = `Unfolded Chit #${chit.id} (${palette.name}) right in front of you.`;
+        renderJarChits();
+        if (state.allPanelOpen) {
+          renderAllChitsDirectory();
+        }
+      } catch (err) {
+        console.error("Error opening chit:", err);
+        jarStatusText.textContent = "Something glitched while opening that chit.";
+      }
+    }
+
+    /**
+     * Picks a random chit (preferring unopened ones first within the active filter).
+     */
+    function pickRandomChit() {
+      const pool = getFilteredChits();
+      if (pool.length === 0) return;
+
+      const unopened = pool.filter((c) => !state.openedIds.has(c.id));
+      const candidates = unopened.length > 0 ? unopened : pool;
+      const randomIndex = Math.floor(Math.random() * candidates.length);
+      openChitById(candidates[randomIndex].id);
+    }
+
+    /**
+     * Steps through chits in the current filter (-1 for previous, +1 for next).
+     */
+    function stepChit(direction) {
+      const pool = getFilteredChits();
+      if (pool.length === 0) return;
+
+      const currentIndex = pool.findIndex((c) => c.id === state.activeChitId);
+      if (currentIndex === -1) {
+        openChitById(pool[0].id);
+        return;
+      }
+
+      const nextIndex = (currentIndex + direction + pool.length) % pool.length;
+      openChitById(pool[nextIndex].id);
+    }
+
+    /**
+     * Folds the current chit back into the jar and closes the front-facing overlay.
+     */
+    function foldCurrentChitBack() {
+      state.activeChitId = null;
+      samneOverlay.classList.add("hidden");
+      samneOverlay.classList.remove("flex");
+      jarStatusText.textContent = "Folded the chit back inside the jar.";
+      renderJarChits();
+    }
+
+    /**
+     * Toggles the "Browse All 12 Chits" list below the jar.
+     */
+    function toggleAllChitsView(forceOpen = null) {
+      const nextState = forceOpen !== null ? forceOpen : !state.allPanelOpen;
+      state.allPanelOpen = nextState;
+
+      if (nextState) {
+        allChitsPanel.classList.remove("hidden");
+        toggleAllText.textContent = "Hide All Chits List";
+        renderAllChitsDirectory();
+      } else {
+        allChitsPanel.classList.add("hidden");
+        toggleAllText.textContent = "Browse All 12 Chits";
+      }
+    }
+
+    /**
+     * Renders clickable summary cards for all chits in the active filter.
+     */
+    function renderAllChitsDirectory() {
+      allChitsGrid.innerHTML = "";
+      const list = getFilteredChits();
+
+      list.forEach((chit) => {
+        const palette = CHIT_COLORS[chit.colorIndex % CHIT_COLORS.length];
+        const opened = state.openedIds.has(chit.id);
+
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "text-left p-4 rounded-2xl border transition hover:-translate-y-0.5 hover:shadow-md cursor-pointer flex flex-col justify-between";
+        card.style.background = palette.cardBg;
+        card.style.borderColor = palette.borderColor;
+
+        card.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between gap-2 text-[11px] font-semibold text-slate-600 mb-1.5">
+              <span>Chit #${chit.id} • ${palette.name}</span>
+              <span>${opened ? "✓ Opened" : "Folded"}</span>
+            </div>
+            <div class="font-handwritten text-2xl font-bold text-slate-900 leading-snug">${chit.title}</div>
+          </div>
+          <div class="mt-2 text-xs text-rose-700 font-semibold">Tap to unfold →</div>
+        `;
+
+        card.addEventListener("click", () => {
+          openChitById(chit.id);
+        });
+
+        allChitsGrid.appendChild(card);
+      });
+    }
+
+    // Event Listeners
+    categoryFilter.addEventListener("change", (e) => {
+      state.selectedCategory = e.target.value;
+      renderJarChits();
+      if (state.allPanelOpen) {
+        renderAllChitsDirectory();
+      }
+      jarStatusText.textContent = e.target.value === "all"
+        ? "Showing all chits in the jar."
+        : `Filtered jar by: ${e.target.options[e.target.selectedIndex].text}`;
+    });
+
+    pickRandomBtn.addEventListener("click", pickRandomChit);
+    anotherChitBtn.addEventListener("click", pickRandomChit);
+    shuffleJarBtn.addEventListener("click", shuffleJarPositions);
+    toggleAllBtn.addEventListener("click", () => toggleAllChitsView());
+    closeAllPanelBtn.addEventListener("click", () => toggleAllChitsView(false));
+    prevChitBtn.addEventListener("click", () => stepChit(-1));
+    nextChitBtn.addEventListener("click", () => stepChit(1));
+    foldBackBtn.addEventListener("click", foldCurrentChitBack);
+    closeOverlayXBtn.addEventListener("click", foldCurrentChitBack);
+
+    // Clicking outside the unfolded paper sheet folds it back into the jar
+    samneOverlay.addEventListener("click", (e) => {
+      if (e.target === samneOverlay) {
+        foldCurrentChitBack();
+      }
+    });
+
+    // Escape key also folds the chit back into the jar
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && state.activeChitId !== null) {
+        foldCurrentChitBack();
+      }
+    });
+
+    // Initialize Jar on Load
+    window.addEventListener("DOMContentLoaded", () => {
+      generateJarPositions();
+      renderJarChits();
+    });
+  </script>
+</body>
+</html>
